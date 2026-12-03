@@ -118,3 +118,34 @@ jobs:
           # the step restates the build standard's flags beside the deny.
           RUSTFLAGS: -D warnings -Zthreads=8 -Clink-arg=-fuse-ld=mold
         run: cargo test --doc --workspace --all-features
+
+  msrv:
+    # The declared `rust-version`, exercised by a check and nothing more
+    # (concordat RT-026): no tests, no lints, no formatter. 1.88 is the highest
+    # `rust-version` in the locked dev-dependency graph (`proptest`, `trybuild`).
+    # GitHub-hosted: a check takes a few minutes and this job needs no
+    # Ubicloud cache.
+    name: MSRV (Rust 1.88)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    env:
+      CARGO_TERM_COLOR: always
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+      - name: Setup Rust at the declared MSRV
+        uses: leynos/shared-actions/.github/actions/setup-rust@46fdc6895e463f3b4eb6f015cdb983ba4b4e705f
+        with:
+          toolchain: '1.88.0'
+          # The build standard requires every setup-rust step to install mold,
+          # which tests/build_standard_contract.rs enforces; the check itself
+          # links with the system linker.
+          install-mold: 'true'
+          install-clang-lld: 'true'
+          install-binstall: false
+          use-sccache: false
+      - name: Check every target at the MSRV
+        # The default `-D warnings` RUSTFLAGS displaces the nightly-only
+        # flags in .cargo/config.toml, which a stable compiler rejects.
+        run: cargo +1.88.0 check --locked --all-targets
