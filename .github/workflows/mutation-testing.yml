@@ -31,6 +31,10 @@ jobs:
       extra-args: "--all-features"
       install-mold: "true"
       shard-count: 2
+      # The suite checks that `make test` runs nextest, so the baseline needs
+      # it, installed as ci.yml installs it.
+      setup-commands: |
+        RUSTFLAGS="" cargo binstall --no-confirm --locked cargo-nextest
 
   # Raise an issue when a scheduled run fails, and comment on it while it stays
   # open. Only failed runs join the concurrency group, so that a passing run
