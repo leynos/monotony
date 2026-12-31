@@ -16,5 +16,9 @@ fn main() {
     let started_at = Instant::now();
     let clock = ManualMonotonicClock::new(started_at);
     clock.advance(Duration::from_secs(2));
-    assert_eq!(clock.elapsed_since(started_at), Duration::from_secs(2));
+    assert_eq!(
+        clock.elapsed_since(started_at),
+        Duration::from_secs(2),
+        "advancing the manual clock by two seconds must read as exactly two seconds"
+    );
 }

@@ -14,5 +14,8 @@ fn main() {
     let clock = StdMonotonicClock;
     let started_at = clock.now();
     let first = clock.elapsed_since(started_at);
-    assert!(clock.elapsed_since(started_at) >= first);
+    assert!(
+        clock.elapsed_since(started_at) >= first,
+        "elapsed time must not decrease between two observations"
+    );
 }
