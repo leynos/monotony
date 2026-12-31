@@ -10,6 +10,17 @@ readme = "README.md"
 keywords = ["trait", "testing", "clock", "timing", "monotonic"]
 categories = ["development-tools"]
 
+# What a fresh consumer of the published crate is checked with: see
+# "Consumer check" in docs/developers-guide.md.
+[package.metadata.df12.consumer]
+canary = "consumer/canary.rs"
+no-default-features = true
+
+[[package.metadata.df12.consumer.feature-sets]]
+name = "test-util"
+features = ["test-util"]
+canary = "consumer/test_util.rs"
+
 [features]
 default = []
 test-util = []
